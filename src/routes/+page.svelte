@@ -90,7 +90,7 @@
                 <li>
                   <a href="{base}/projects/{p.slug}/">
                     <span class="ptitle">{p.title}</span>
-                    <span class="pmeta">{p.statusLabel}{#if p.approachLabel} · {p.approachLabel}{/if}</span>
+                    <span class="pmeta">{p.statusLabel}{p.approachLabel ? ` · ${p.approachLabel}` : ''}</span>
                     <span class="psum">{@html p.summaryHtml}</span>
                   </a>
                 </li>
@@ -343,7 +343,8 @@
   }
   .cv-lines {
     position: absolute;
-    inset: 30% 18% 26% 14%;
+    inset: 28% 18% auto 14%;
+    height: calc(var(--cell) * 3); /* two lines, clear of the label */
     background: repeating-linear-gradient(to bottom, var(--hair) 0 var(--cell), transparent var(--cell) calc(var(--cell) * 2));
   }
   .cv-label {
@@ -352,6 +353,7 @@
     bottom: 8px;
     font-family: var(--font-mono);
     font-size: 0.8rem;
+    line-height: 1;
   }
 
   /* contact */

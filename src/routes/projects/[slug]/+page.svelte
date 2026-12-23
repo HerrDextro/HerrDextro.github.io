@@ -144,6 +144,11 @@
 
   .cover { margin: 0; background: var(--white); min-height: 320px; position: relative; }
   .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* phones: the whole picture instead of a tall crop from its middle */
+  @media (max-width: 640px) {
+    .cover:has(img) { min-height: 0; }
+    .cover img { position: static; height: auto; }
+  }
 
   .sec-title { font-size: clamp(2rem, 3vw, 3rem); margin-bottom: 0.6em; }
 
@@ -159,7 +164,7 @@
   .section-full { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 0 40px; align-items: start; }
   .section-full .sec-title { position: sticky; top: var(--gap); }
   @media (max-width: 900px) {
-    .section-full { grid-template-columns: 1fr; }
+    .section-full { grid-template-columns: minmax(0, 1fr); } /* 0: long code lines scroll instead of widening the tile */
     .section-full .sec-title { position: static; }
   }
 

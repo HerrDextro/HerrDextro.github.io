@@ -34,7 +34,7 @@
   .project { padding: 0; overflow: hidden; }
   .cover {
     position: relative;
-    background: var(--white);
+    background: var(--white) padding-box; /* not under the border: that showed as a white line in dark mode */
     flex: 1 1 170px;
     min-height: 170px;
     overflow: hidden;
@@ -42,6 +42,10 @@
   }
   .large .cover { flex-basis: 260px; min-height: 260px; }
   .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+  @media (max-width: 640px) {
+    .project .cover:has(img) { flex: none; min-height: 0; }
+    .cover img { position: static; height: auto; }
+  }
   .cover.empty { background: repeating-linear-gradient(45deg, var(--faint) 0 var(--cell), transparent var(--cell) calc(var(--cell) * 2)); }
   .body {
     padding: var(--tile-pad);

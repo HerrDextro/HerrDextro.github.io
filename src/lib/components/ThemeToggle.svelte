@@ -39,9 +39,9 @@
 
 <button class="toggle" type="button" onclick={toggle} aria-pressed={dark} title={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
   <span class="sr-only">Dark mode</span>
-  <svg viewBox="0 0 8 8" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true">
-    <rect x="0.5" y="0.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1" />
-    <rect x="4" y="1" width="3" height="6" fill="currentColor" />
+  <svg viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1" />
+    <rect x="6" y="1" width="5" height="10" fill="currentColor" />
   </svg>
 </button>
 
@@ -51,6 +51,7 @@
     place-items: center;
     width: 40px;
     height: 40px;
+    margin-right: -8px; /* the icon, not its click area, lines up with the page edge */
     padding: 0;
     border: 0;
     background: transparent;

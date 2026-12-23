@@ -34,7 +34,7 @@
       <p class="tile w4 pixel-corners empty">Nothing matches that filter.</p>
     {/each}
 
-    <section class="tile w2 pixel-corners more">
+    <section class="tile w2 pixel-corners more" class:beside={shown.length % 2 === 1}>
       <h2 class="tile-title small">More coming soon: hand-coded projects, every line written by me.</h2>
     </section>
   </div>
@@ -62,6 +62,8 @@
   }
   .filter button[aria-pressed='true'] { background: var(--ink); color: var(--tile); }
   .more { justify-content: center; background: transparent; outline: 2px dashed var(--hair); outline-offset: -2px; clip-path: none; }
+  /* next to a project: as tall as that project */
+  @media (min-width: 1101px) { .more.beside { grid-row: span 2; } }
   .more h2 { color: var(--muted); margin: 0; }
   .empty { margin: 0; }
 </style>

@@ -6,48 +6,39 @@
   // the README if they change.
   let { name, size = 22 } = $props();
 
-  // pixel art: one string per row, X = filled
+  // pixel art: one string per row, X = filled. Every pixel is drawn 2px big, so
+  // the longest side is 11 for a 22px icon and 6 for a 12px one.
   const PIXEL = {
     email: [
-      'XXXXXXXXXXXXXXXX',
-      'XX............XX',
-      'X.X..........X.X',
-      'X..X........X..X',
-      'X...X......X...X',
-      'X....X....X....X',
-      'X.....XXXX.....X',
-      'X..............X',
-      'X..............X',
-      'X..............X',
-      'X..............X',
-      'XXXXXXXXXXXXXXXX'
+      'XXXXXXXXXXX',
+      'XX.......XX',
+      'X.X.....X.X',
+      'X..X...X..X',
+      'X...XXX...X',
+      'X.........X',
+      'X.........X',
+      'XXXXXXXXXXX'
     ],
     pin: [
-      '...XXXXX...',
-      '..XXXXXXX..',
-      '.XXX...XXX.',
-      '.XX.....XX.',
-      'XXX.....XXX',
-      '.XX.....XX.',
-      '.XXX...XXX.',
-      '..XXXXXXX..',
-      '..XXXXXXX..',
-      '...XXXXX...',
-      '...XXXXX...',
-      '....XXX....',
-      '....XXX....',
-      '.....X.....',
-      '.....X.....'
+      '..XXX..',
+      '.XXXXX.',
+      'XX...XX',
+      'XX...XX',
+      'XX...XX',
+      'XXXXXXX',
+      '.XXXXX.',
+      '.XXXXX.',
+      '..XXX..',
+      '..XXX..',
+      '...X...'
     ],
     copy: [
-      '..XXXXXX',
-      '..X....X',
-      'XXXXXX.X',
-      'X....X.X',
-      'X....X.X',
-      'X....XXX',
-      'X....X..',
-      'XXXXXX..'
+      '..XXXX',
+      '..X..X',
+      'XXXX.X',
+      'X..XXX',
+      'X..X..',
+      'XXXX..'
     ]
   };
 
@@ -89,7 +80,7 @@
 {#if px}
   {@const w = px[0].length}
   {@const h = px.length}
-  {@const k = size / Math.max(w, h)}
+  {@const k = Math.max(1, Math.round(size / Math.max(w, h)))}
   <svg class="icon" viewBox="0 0 {w} {h}" width={w * k} height={h * k} shape-rendering="crispEdges" aria-hidden="true">
     {#each px as row, y}
       {#each row as ch, x}

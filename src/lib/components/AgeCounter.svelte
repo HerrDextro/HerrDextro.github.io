@@ -143,13 +143,15 @@
 </svg>
 
 <style>
-  /* sits in the sentence: about two lines of text tall, every pixel the same size */
+  /* sits in the sentence: about two lines of text tall. 17 pixels high, so 34px
+     (or 42.5px on 2x screens) keeps every pixel of the tubes the same size */
   .nixie {
     display: inline-block;
-    height: 2.4em;
+    height: 34px;
     width: auto;
     vertical-align: middle;
     margin: 0 0.15em;
     image-rendering: pixelated;
   }
+  @media (resolution: 2dppx) { .nixie { height: 42.5px; } }
 </style>
