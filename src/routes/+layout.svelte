@@ -6,6 +6,8 @@
   import { onMount } from 'svelte';
   import { cellSizeFor } from '$lib/hero/name.js';
   import Backdrop from '$lib/hero/Backdrop.svelte';
+  import Christmas from '$lib/xmas/Christmas.svelte';
+  import { headScript } from '$lib/xmas/xmas.svelte.js';
 
   let { children } = $props();
 
@@ -18,5 +20,8 @@
   });
 </script>
 
+<svelte:head>{@html headScript}</svelte:head>
+
 <Backdrop />
+<Christmas />
 {@render children()}

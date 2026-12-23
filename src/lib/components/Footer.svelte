@@ -1,5 +1,6 @@
 <script>
   import { site } from '$lib/site.js';
+  import Forest from '$lib/xmas/Forest.svelte';
 </script>
 
 <footer class="page">
@@ -8,6 +9,7 @@
   <span class="muted">v{site.version}</span>
   <p class="tm muted">{site.footer.trademarks}</p>
 </footer>
+<Forest />
 
 <style>
   footer {
@@ -24,6 +26,7 @@
 
   /* construction-site tape around the disclaimer (yellow/black on purpose, in both themes) */
   .tape {
+    position: relative;
     padding: 6px;
     background: repeating-linear-gradient(-45deg, #ffd400 0 8px, #000000 8px 16px);
   }

@@ -5,12 +5,16 @@
 
 export const site = {
   name: 'Neo Dijkstra',
-  version: '1.11.0',
+  version: '1.12.0',
   birthDate: '2006-08-10T00:00:00Z', // drives the live age counter
   /* What the age counter shows. Change this one word to switch:
        'units'  years, months, days, hours, minutes, seconds
        'years'  one long number, 20.371493141575 (as it was before v1.9) */
   ageStyle: 'units',
+
+  /* Christmas theme (src/lib/xmas): 'auto' = 1 December to 6 January, 'on', 'off'.
+     To see it at another time of year, add ?xmas=1 to the URL. */
+  christmas: 'auto',
 
   /* Intro animation for the first visit of a session; after that every
      reload picks a random one (see src/lib/hero/automata/index.js).

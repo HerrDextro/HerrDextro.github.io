@@ -3,6 +3,7 @@
   import { page } from '$app/state';
   import ThemeToggle from './ThemeToggle.svelte';
   import Swatch from './Swatch.svelte';
+  import SnowToggle from '$lib/xmas/SnowToggle.svelte';
 
   let { overlay = false, show = true } = $props();
 
@@ -23,6 +24,7 @@
     {#each links as l}
       <a href={l.href} aria-current={active(l.match) ? 'page' : undefined}>{l.label}</a>
     {/each}
+    <SnowToggle />
     <ThemeToggle />
   </nav>
 </header>
@@ -54,6 +56,7 @@
        block. Sofia Sans Extra Condensed has a cap height of 0.655em, and
        aligning on the baseline puts the block's bottom edge under the letters. */
     display: inline-flex;
+    flex: none;
     align-items: baseline;
     gap: 9px;
     text-decoration: none;
@@ -72,6 +75,8 @@
     line-height: 1;
   }
   nav a:hover, nav a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+  /* the snowflake button needs the room on the very smallest phones */
+  @media (max-width: 340px) { :global([data-season]) nav { gap: 8px; } }
   @media (max-width: 480px) {
     .name { display: none; }
     nav a { font-size: 1.15rem; }

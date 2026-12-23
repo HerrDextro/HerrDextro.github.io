@@ -24,7 +24,7 @@
       drawExtra?(ctx, g, c, t) // e.g. the ants themselves
     }
 */
-import { layoutName, markClear, drawName, ditherImage, loadImage, cellSizeFor, rand, ease } from './name.js';
+import { layoutName, markClear, drawName, drawNameSnow, ditherImage, loadImage, cellSizeFor, rand, ease } from './name.js';
 
 // the intro timeline, in ms
 export const T = {
@@ -39,6 +39,7 @@ export const T = {
 };
 const FAINT = 0.11; // opacity of the automaton after the intro
 const CALM = 0.75; // on other pages: fainter (× this) and half as fast
+const SNOWFALL = 9000; // ms until the snow on the name is complete
 const LEVELS = 6; // opacity steps for automata with in-between values
 
 /**
@@ -59,6 +60,7 @@ export function createBackdrop(canvas, opts) {
   let photo = null, photoCells = null;
   let nl = null; // the name layer, while the home page is shown
   let lastTop = NaN;
+  let snowing = false, snowT0 = 0; // Christmas: snow settles on the name (setSnow)
 
   const now = () => performance.now() - t0;
 
@@ -168,6 +170,12 @@ export function createBackdrop(canvas, opts) {
     nctx.globalAlpha = 1;
     nctx.fillStyle = ink;
     drawName(nctx, nl.name, { cols: nl.cols }, g.cell * nl.dpr, finished ? Math.max(t, T.done) : t);
+    if (snowing && finished) {
+      snowT0 ||= performance.now();
+      const p = reduced ? 1 : (performance.now() - snowT0) / SNOWFALL;
+      drawNameSnow(nctx, nl.name, g.cell * nl.dpr, p);
+      if (p < 1) return; // still settling: draw again next frame
+    }
     nl.dirty = false;
   }
 
@@ -302,6 +310,12 @@ export function createBackdrop(canvas, opts) {
     refreshColors() {
       readInk();
       dirty = true;
+      if (nl) nl.dirty = true;
+    },
+    /** Christmas: let snow settle on the name */
+    setSnow(v) {
+      snowing = v;
+      snowT0 = 0;
       if (nl) nl.dirty = true;
     },
     skip() {

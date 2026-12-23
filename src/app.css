@@ -161,7 +161,14 @@ mark.todo {
   );
 }
 
+/* the Christmas theme (src/lib/xmas) is in the page but hidden outside the season */
+.xmas, .season-only { display: none; }
+[data-snow='on'] .xmas { display: block; }
+[data-snow='on'] .scene.xmas { display: flex; }
+[data-season='xmas'] .season-only { display: grid; }
+
 .btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.5em;

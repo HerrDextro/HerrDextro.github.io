@@ -218,6 +218,7 @@ export function layoutName({ cols, rows, width = cols, cell, text, font, weight,
     keepClear,
     clearAt,
     swatches,
+    snow: snowOnName(target, cols, lineBoxes.map((b) => [b.baseline - cap, b.baseline]), swatches.slice(0, 3)),
     layout: { nameTop: top * cell, nameBottom: (top + blockH) * cell, cell }
   };
 }
@@ -248,6 +249,45 @@ function fillCells(ctx, x, y, n, c, s) {
   const inset = (n * c * (1 - s)) / 2;
   const x1 = Math.round(x * c + inset), y1 = Math.round(y * c + inset);
   ctx.fillRect(x1, y1, Math.round((x + n) * c - inset) - x1, Math.round((y + n) * c - inset) - y1);
+}
+
+/**
+ * Christmas: where snow lies on the name. In every column, on the first letter
+ * pixel seen from above; `at` (0..1) spreads the arrival over the snowfall.
+ */
+function snowOnName(target, cols, bands, tops) {
+  const out = [];
+  const runs = [];
+  for (const [y1, y2] of bands) {
+    let prev = -1;
+    for (let x = 0; x < cols; x++) {
+      let y = y1;
+      while (y < y2 && !target[y * cols + x]) y++;
+      if (y === y2) y = -1;
+      if (y >= 0 && y === prev) runs[runs.length - 1].n++;
+      else if (y >= 0) runs.push({ x, y, n: 1 });
+      prev = y;
+    }
+  }
+  for (const s of tops) runs.push({ x: s.x, y: s.y, n: s.s });
+  for (const { x, y, n } of runs) {
+    for (let i = 0; i < n; i++) {
+      const edge = Math.min(i, n - 1 - i);
+      out.push({ x: x + i, y, shade: true, at: rand(0, 0.5) });
+      out.push({ x: x + i, y: y - 1, at: rand(0.2, 0.7) });
+      if (n >= 5 && edge >= 1 && Math.random() < 0.72) out.push({ x: x + i, y: y - 2, at: rand(0.6, 1) });
+    }
+  }
+  return out;
+}
+
+/** draw that snow; `p` runs from 0 (none yet) to 1 (all of it) */
+export function drawNameSnow(ctx, name, c, p) {
+  for (const s of name.snow) {
+    if (s.at > p) continue;
+    ctx.fillStyle = s.shade ? '#9fcbdc' : '#ffffff';
+    fillCells(ctx, s.x, s.y, 1, c, 1);
+  }
 }
 
 /** draw the name cells (popping in) and the colour swatches */

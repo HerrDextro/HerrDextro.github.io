@@ -8,6 +8,7 @@
   import { pickAutomaton } from './automata/index.js';
   import { backdrop, setEngine, getEngine } from './backdrop.svelte.js';
   import { site } from '$lib/site.js';
+  import { xmas } from '$lib/xmas/xmas.svelte.js';
 
   let canvas;
   const isHome = $derived(page.url.pathname === `${base}/` || page.url.pathname === base);
@@ -42,6 +43,11 @@
   $effect(() => {
     const calm = !isHome;
     if (backdrop.ready) getEngine()?.setCalm(calm);
+  });
+
+  $effect(() => {
+    const on = xmas.on;
+    if (backdrop.ready) getEngine()?.setSnow(on);
   });
 </script>
 

@@ -5,6 +5,7 @@
   import AgeCounter from '$lib/components/AgeCounter.svelte';
   import ImageTile from '$lib/components/ImageTile.svelte';
   import ContactIcon from '$lib/components/ContactIcon.svelte';
+  import Tree from '$lib/xmas/Tree.svelte';
   import { site } from '$lib/site.js';
 
   import hexacopter from '$lib/images/hexacopter.webp';
@@ -57,6 +58,7 @@
 -->
 <main class="page home" id="about">
   <div class="layout">
+    <Tree />
     <!-- left: about me (two columns wide), then two columns of tiles -->
     <div class="left">
       <section class="tile pixel-corners about" style="--o: 1">
@@ -208,6 +210,7 @@
 
   /* ===================== layout ===================== */
   .layout {
+    position: relative; /* the Christmas tree stands on it */
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: var(--gap);

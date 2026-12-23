@@ -1,4 +1,4 @@
-# Neo Dijkstra, portfolio v1.11.0 (bento grid)
+# Neo Dijkstra, portfolio v1.12.0 (bento grid)
 
 SvelteKit rebuild of the v6 prototype. It has one scrolling main page: a cellular-automata intro, then a bento grid. Projects and the collection have their own pages. Everything is static HTML, ready for GitHub Pages. English only.
 
@@ -43,6 +43,7 @@ src/
   lib/hero/name.js           shared: pixel name, colour block, grid size
   lib/server/content.js      reads content/ at build time, turns Markdown into tiles
   lib/server/cv.js           finds the CV in static/cv/
+  lib/xmas/                  the Christmas theme (1 December to 6 January)
   lib/collection-layout.js   picks tile widths on the collection page so rows have no gaps
   lib/components/nixie.js    draws the nixie tubes of the age counter
   lib/components/            tiles, nav, theme toggle, placeholders, contact icons …
@@ -52,6 +53,21 @@ static/cv/                   drop your CV here (one PDF, any name)
 scripts/check-content.mjs    the `npm run check` gate
 .github/workflows/deploy.yml GitHub Pages deploy
 ```
+
+## The Christmas theme
+
+From 1 December to 6 January (the visitor's own date) the site snows by itself; the rest of the year nothing of it shows. The snowflake button in the nav switches it off and remembers that. `christmas` in `src/lib/site.js` can force it `'on'` or `'off'`, and `?xmas=1` / `?xmas=0` in the URL does so for one visit. Everything lives in `src/lib/xmas/`:
+
+| file | what it does |
+|---|---|
+| `xmas.svelte.js` | the dates, the on/off state, what the banner says |
+| `caps.js` | snow on tiles and buttons; click it to knock it off |
+| `sky.js` | snowflakes, the hexacopter with its banner, falling things |
+| `Tree.svelte` | the tree and presents on the home page (click them) |
+| `Forest.svelte` | the winter scene under the footer |
+| `art.js` | all the pixel art |
+
+The snow on the name is drawn by the hero itself (`drawNameSnow` in `name.js`). With reduced motion switched on, the snow lies still and the drone stays home.
 
 ## The age counter
 
@@ -174,4 +190,4 @@ Drop the PDF into `static/cv/`. That's all: no code to change.
 - New look: pixel grid, bento tiles with stepped corners, Sofia Sans plus Sofia Sans Extra Condensed, light and dark mode.
 - The scroll reveals, education reel and colour panels are gone. Everything is on one page as tiles.
 - English only. The German `.de.md` files and German strings are still in `neo-portfolio-v6.1.0` if you want them back later.
-- The version (now 1.11.0) is in `package.json` and in `src/lib/site.js` (shown in the page title and footer).
+- The version (now 1.12.0) is in `package.json` and in `src/lib/site.js` (shown in the page title and footer).
