@@ -120,8 +120,20 @@
 <style>
   .project { padding-top: clamp(16px, 3vw, 40px); }
   .bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: var(--gap); }
-  .back { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; text-decoration: none; }
-  .back::before { content: '← '; }
+  .back { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; line-height: 1; text-decoration: none; }
+  /* the pixel arrow from app.css (.go), pointing left: 8 x 8 pixels of 2px */
+  .back::before {
+    content: '';
+    width: 16px;
+    height: 16px;
+    flex: none;
+    background: currentColor;
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0H5V2H4V3H8V5H4V6H5V8H3V7H2V6H1V5H0V3H1V2H2V1H3z'/%3E%3C/svg%3E");
+    -webkit-mask: var(--arrow) center / contain no-repeat;
+    mask: var(--arrow) center / contain no-repeat;
+    transition: transform 0.18s steps(2);
+  }
+  .back:hover::before { transform: translateX(-3px); }
   .back:hover { text-decoration: underline; }
 
   .head { gap: 18px; justify-content: flex-end; }

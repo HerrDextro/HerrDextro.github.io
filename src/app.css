@@ -254,15 +254,21 @@ mark.todo {
 
 /* small pixel arrow used by every tile that links somewhere */
 .go {
+  /* 8 x 8 pixels, mirrored along its own diagonal; about 3 grid cells big, but
+     always a multiple of 8px so every pixel of the arrow is the same size */
+  --go: 24px;
   display: inline-block;
-  width: calc(var(--cell) * 3);
-  height: calc(var(--cell) * 3);
+  width: var(--go);
+  height: var(--go);
   flex: none;
   background: currentColor;
   -webkit-mask: var(--arrow) center / contain no-repeat;
   mask: var(--arrow) center / contain no-repeat;
-  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h6v2H2zM6 0h2v6H6zM4 2h2v1H4zM3 3h2v1H3zM2 4h2v1H2zM1 5h2v1H1zM0 6h2v1H0zM0 7h1v1H0z'/%3E%3C/svg%3E");
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 0H8V7H6V4H5V5H4V6H3V7H2V8H0V6H1V5H2V4H3V3H4V2H1z'/%3E%3C/svg%3E");
   transition: transform 0.18s steps(2);
+}
+@supports (width: round(3px, 2px)) {
+  .go { --go: round(calc(var(--cell) * 3), 8px); }
 }
 .tile:hover .go { transform: translate(3px, -3px); }
 
