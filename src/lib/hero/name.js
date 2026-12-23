@@ -32,10 +32,13 @@ export const easeInOut = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x < 0.5 ? 4 * x * x *
  *   clearAt   ms when that margin cell gets cleared
  * plus the colour swatches and the name's position in CSS px.
  *
- * @param {{cols:number, rows:number, cell:number, text:string[], font:string, weight:number,
+ * `width` is the real canvas width in cells; `cols` rounds that up, so the
+ * last column can be cut off and centring on `cols` would sit too far right.
+ *
+ * @param {{cols:number, rows:number, width?:number, cell:number, text:string[], font:string, weight:number,
  *          T:{morphStart:number, morphSpan:number, swatchStart:number}}} o
  */
-export function layoutName({ cols, rows, cell, text, font, weight, T }) {
+export function layoutName({ cols, rows, width = cols, cell, text, font, weight, T }) {
   const n = cols * rows;
   const target = new Uint8Array(n);
   const lockAt = new Float32Array(n).fill(Infinity);
@@ -90,16 +93,23 @@ export function layoutName({ cols, rows, cell, text, font, weight, T }) {
   const maxCap = rows * (portrait ? 0.2 : 0.34);
   if (fs * capRatio > maxCap) fs = maxCap / capRatio;
 
-  const cap = Math.round(fs * capRatio);
+  // colour block: 3 squares and 2 gaps, all whole cells. Only some heights
+  // divide up like that, so the capitals take the block's height (never the
+  // other way round): both then share the same top and bottom row.
+  const fitCap = Math.round(fs * capRatio);
+  let g = Math.max(1, Math.round(fitCap / 22));
+  let k = Math.max(1, Math.floor((fitCap - 2 * g) / 3));
+  // a gap one cell wider sometimes wastes less height; take it unless it looks loose
+  const k2 = Math.floor((fitCap - 2 * (g + 1)) / 3);
+  if (k2 >= 3 * (g + 1) && 3 * k2 + 2 > 3 * k) [g, k] = [g + 1, k2];
+  const sw = 3 * k + 2 * g;
+  const cap = sw;
+  fs = cap / capRatio;
+  const gap = Math.max(2, Math.round(cap * gapRatio));
+
   const lineGap = Math.max(2, Math.round(cap * 0.2));
   const blockH = lines.length * cap + (lines.length - 1) * lineGap;
   const top = Math.max(4, Math.round(rows * (portrait ? 0.4 : 0.43) - blockH / 2));
-
-  // swatch block: square, as tall as the capitals
-  const g = Math.max(1, Math.round(cap / 22));
-  const k = Math.max(1, Math.floor((cap - 2 * g) / 3));
-  const sw = 3 * k + 2 * g;
-  const gap = Math.max(2, Math.round(cap * gapRatio));
 
   off.width = cols * S;
   off.height = rows * S;
@@ -107,8 +117,8 @@ export function layoutName({ cols, rows, cell, text, font, weight, T }) {
   octx.fillStyle = '#000';
   octx.textBaseline = 'alphabetic';
 
-  const blockW = Math.max(...lines.map((l, i) => l.ink * fs + (i === 0 ? gap + sw : 0)));
-  const x0 = Math.round((cols - blockW) / 2); // lines share one left edge; the block is centred
+  const blockW = Math.max(...lines.map((l, i) => Math.round(l.ink * fs) + (i === 0 ? gap + sw : 0)));
+  const x0 = Math.round((width - blockW) / 2); // lines share one left edge; the block is centred
   let maxX = 0;
   const lineBoxes = lines.map((l, i) => {
     const baseline = top + i * (cap + lineGap) + cap;
@@ -116,8 +126,9 @@ export function layoutName({ cols, rows, cell, text, font, weight, T }) {
     for (const gl of l.placed) {
       const gx = (x0 + (gl.x - l.lead) * fs) * S;
       if (gl.desc > 0.04) {
-        // descender (J): squash the whole glyph into the cap height
-        const sy = capRatio / (gl.asc + gl.desc);
+        // descender (J): squash the whole glyph into the cap height, plus half
+        // a cell (cropped below) so its thin tail still fills the bottom row
+        const sy = (cap + 0.5) / ((gl.asc + gl.desc) * fs);
         octx.setTransform(SQUEEZE, 0, 0, sy, gx, (baseline - cap) * S);
         octx.fillText(gl.ch, 0, gl.asc * fs * S);
       } else {
@@ -173,10 +184,15 @@ export function layoutName({ cols, rows, cell, text, font, weight, T }) {
   }
   for (const [x, y] of spurs) target[y * cols + x] = 0;
 
-  // swatches sit right of the first line, centred on the capitals
-  const first = lineBoxes[0];
-  const sx0 = Math.round(first.x0 + first.w + gap);
-  const sy0 = first.baseline - cap + Math.round((cap - sw) / 2);
+  // swatches sit right of the first line, `gap` cells after its last filled
+  // column, on exactly the same rows as the capitals
+  const sy0 = lineBoxes[0].baseline - cap;
+  let inkEnd = 0;
+  for (let y = sy0; y < sy0 + cap; y++) {
+    for (let x = inkEnd; x < cols; x++) if (at(x, y)) inkEnd = x + 1;
+  }
+  const sx0 = inkEnd + gap;
+  maxX = Math.max(maxX, sx0 + sw);
   const swatches = CONSOLE_SWATCHES.map((color, idx) => ({
     x: sx0 + (idx % 3) * (k + g),
     y: sy0 + Math.floor(idx / 3) * (k + g),
@@ -223,23 +239,30 @@ export function markClear(name, { cols, rows, cell }, px, py, pw, ph, when) {
   }
 }
 
+/**
+ * Fill `n` x `n` cells at (x, y), scaled by `s` around their centre. Edges are
+ * rounded, not sizes: with a fractional cell size (125% zoom, most phones)
+ * a letter and a swatch that end on the same row also end on the same pixel.
+ */
+function fillCells(ctx, x, y, n, c, s) {
+  const inset = (n * c * (1 - s)) / 2;
+  const x1 = Math.round(x * c + inset), y1 = Math.round(y * c + inset);
+  ctx.fillRect(x1, y1, Math.round((x + n) * c - inset) - x1, Math.round((y + n) * c - inset) - y1);
+}
+
 /** draw the name cells (popping in) and the colour swatches */
 export function drawName(ctx, name, { cols }, c, t) {
   const { target, lockAt, swatches } = name;
   for (let i = 0; i < target.length; i++) {
     if (!target[i] || t < lockAt[i]) continue;
     const p = Math.min(1, (t - lockAt[i]) / 140);
-    const s = c * (0.35 + 0.65 * p);
-    const x = (i % cols) * c + (c - s) / 2, y = ((i / cols) | 0) * c + (c - s) / 2;
-    ctx.fillRect(Math.round(x), Math.round(y), Math.ceil(s), Math.ceil(s));
+    fillCells(ctx, i % cols, (i / cols) | 0, 1, c, 0.35 + 0.65 * p);
   }
   for (const r of swatches) {
     if (t < r.at) continue;
     const p = ease((t - r.at) / 220);
-    const full = r.s * c;
-    const s = full * (0.2 + 0.8 * p);
     ctx.fillStyle = r.color;
-    ctx.fillRect(Math.round(r.x * c + (full - s) / 2), Math.round(r.y * c + (full - s) / 2), Math.ceil(s), Math.ceil(s));
+    fillCells(ctx, r.x, r.y, r.s, c, 0.2 + 0.8 * p);
   }
 }
 

@@ -165,4 +165,4 @@ Drop the PDF into `static/cv/`. That's all: no code to change.
 - New look: pixel grid, bento tiles with stepped corners, Sofia Sans plus Sofia Sans Extra Condensed, light and dark mode.
 - The scroll reveals, education reel and colour panels are gone. Everything is on one page as tiles.
 - English only. The German `.de.md` files and German strings are still in `neo-portfolio-v6.1.0` if you want them back later.
-- The version (now 1.7.1) is in `package.json` and in `src/lib/site.js` (shown in the page title and footer).
+- The version (now 1.7.2) is in `package.json` and in `src/lib/site.js` (shown in the page title and footer).

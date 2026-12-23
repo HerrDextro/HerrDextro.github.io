@@ -231,7 +231,7 @@ export function createBackdrop(canvas, opts) {
     nl.top = r.top;
     nl.canvas.width = Math.round(r.width * dpr);
     nl.canvas.height = Math.round(r.height * dpr);
-    nl.name = layoutName({ cols: nl.cols, rows: nl.rows, cell: g.cell, text: nl.opts.text, font: nl.opts.font, weight: nl.opts.weight, T });
+    nl.name = layoutName({ cols: nl.cols, rows: nl.rows, width: r.width / g.cell, cell: g.cell, text: nl.opts.text, font: nl.opts.font, weight: nl.opts.weight, T });
     nl.dirty = true;
     dirty = true;
     nl.opts.onLayout?.(nl.name.layout);

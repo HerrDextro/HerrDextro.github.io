@@ -50,14 +50,18 @@
   @media (prefers-reduced-motion: reduce) { .nav.overlay { transition: none; } }
 
   .home {
+    /* same lock-up as the hero: capitals exactly as tall as the 22px colour
+       block. Sofia Sans Extra Condensed has a cap height of 0.655em, and
+       aligning on the baseline puts the block's bottom edge under the letters. */
     display: inline-flex;
-    align-items: center;
-    gap: 12px;
+    align-items: baseline;
+    gap: 9px;
     text-decoration: none;
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: 1.5rem;
-    line-height: 1;
+    font-size: calc(22px / 0.655);
+    line-height: 22px;
+    height: 22px; /* whole pixels, or the block lands on a half one and blurs */
   }
   nav { display: flex; align-items: center; gap: clamp(12px, 2.4vw, 32px); }
   nav a {
