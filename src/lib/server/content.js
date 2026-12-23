@@ -30,16 +30,17 @@ export const STATUS = {
   done: { label: 'Done', sort: 2 },
   planned: { label: 'Planned', sort: 3 }
 };
+// how it was made: exactly one per project
 export const APPROACH = {
-  'hand-built': 'Hand-built',
-  'ai-assisted': 'Vibecode',
-  'manual': 'Manual',
+  manual: 'Manual', // made by me; AI explained or reviewed at most
+  assisted: 'Assisted', // I did the main work, AI carried out smaller parts
+  vibecode: 'Vibecode' // AI did the heavy lifting (agentic coding always counts as this)
 };
 export const CONTEXT = { personal: 'Personal project', school: 'School project' };
 export const TAGS = {
   hardware: 'Hardware', embedded: 'Embedded', rf: 'RF', networking: 'Networking',
   backend: 'Backend', frontend: 'Frontend', fullstack: 'Fullstack', desktop: 'Desktop',
-  mobile: 'Mobile', algorithms: 'Algorithms', tooling: 'Tooling', ai: 'AI', security: 'Security', manual: 'Manual'
+  mobile: 'Mobile', algorithms: 'Algorithms', tooling: 'Tooling', ai: 'AI', security: 'Security'
 };
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -238,7 +239,7 @@ function readProject(slug) {
   const where = `content/projects/${slug}/index.md`;
   if (!meta.title) throw new Error(`${where}: missing title`);
   if (!STATUS[meta.status]) throw new Error(`${where}: unknown status "${meta.status}"`);
-  if (meta.approach && !APPROACH[meta.approach]) throw new Error(`${where}: unknown approach "${meta.approach}"`);
+  if (meta.approach && !APPROACH[meta.approach]) throw new Error(`${where}: unknown approach "${meta.approach}" (use ${Object.keys(APPROACH).join(', ')})`);
   for (const tag of meta.tags ?? []) if (!TAGS[tag]) throw new Error(`${where}: unknown tag "${tag}"`);
 
   const started = ym(meta.started);

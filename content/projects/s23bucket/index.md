@@ -11,7 +11,7 @@ team_size: 1
 role: ""
 started: "2026-03-15"
 ended: ""
-tags: ["backend", "security", "manual"]
+tags: ["backend", "security"]
 stack: ["C#", "ASP.NET Core", ".NET 10", "MongoDB", "GridFS", "Docker", "Docker Compose", "JWT", "BCrypt.Net", "Postman"]
 cover: "cover.png"
 cover_alt: "The s23bucket command-line client: the ASCII-art logo and \"Welcome to your private cloud fileserver\"."

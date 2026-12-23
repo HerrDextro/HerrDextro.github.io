@@ -4,7 +4,7 @@ slug: "discone-hf-optimizer"
 summary: "A wideband discone with HF spokes, designed by a NEC2 simulation optimizer that grew into a style search."
 status: "in-progress"
 status_note: "All simulation so far: optimizer v3 done, experiment X built and tested, not yet run on AWS; no antenna built yet."
-approach: "ai-assisted"
+approach: "vibecode"
 approach_note: "Claude wrote almost all of the code and ran the tests; I set the goals, proposed ideas, made the calls and ran it."
 context: "personal"
 team_size: 1

@@ -4,7 +4,7 @@ slug: "antennasim"
 summary: "Desktop antenna designer: pick a type, drag it into shape in 2D, simulate SWR and radiation with NEC2."
 status: "in-progress"
 status_note: "Monopole and dipole families plus coax common-mode modelling work; more antenna types, an installer and real-world measurements are still missing."
-approach: "ai-assisted"
+approach: "vibecode"
 approach_note: "Claude wrote the code and tests; I set the requirements, tested every version, built the real antenna and reported what was wrong."
 context: "personal"
 team_size: 1

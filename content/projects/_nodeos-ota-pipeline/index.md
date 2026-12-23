@@ -4,7 +4,7 @@ slug: "nodeos-ota-pipeline"
 summary: "CI/CD pipeline that builds ESP32 firmware, makes binary patches and chunks them for LoRa mesh transmission."
 status: "in-progress"
 status_note: "The pipeline and gateway simulation are fully working (v1.2.6). What's missing is the final delivery program (currently replaced by a chunking simulator). Hardware integration comes after."
-approach: "ai-assisted"
+approach: "vibecode"
 approach_note: "AI wrote the initial Python scripts and GitHub Actions boilerplate; I managed the architecture, C++ structuring, and Git workflow."
 context: "school"
 team_size: 1

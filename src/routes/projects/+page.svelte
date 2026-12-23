@@ -5,7 +5,7 @@
 
   let { data } = $props();
   let tag = $state('all');
-  const shown = $derived(tag === 'all' ? data.projects : data.projects.filter((p) => p.tags.some((t) => t.id === tag)));
+  const shown = $derived(tag === 'all' ? data.projects : data.projects.filter((p) => p.approach === tag || p.tags.some((t) => t.id === tag)));
 </script>
 
 <svelte:head>
@@ -19,10 +19,10 @@
   <div class="bento">
     <header class="tile w4 pixel-corners head">
       <h1>What I've built</h1>
-      <p class="lead">Each project is tagged with its real status and with how it was made: by hand, mixed, or vibecoded.</p>
-      <div class="filter" role="group" aria-label="Filter by domain">
+      <p class="lead">Each project is tagged with its real status and with how it was made: Manual, Assisted (AI in a supporting role) or Vibecode (AI did the heavy lifting).</p>
+      <div class="filter" role="group" aria-label="Filter by how it was made or by domain">
         <button type="button" aria-pressed={tag === 'all'} onclick={() => (tag = 'all')}>All</button>
-        {#each data.tags as t}
+        {#each [...data.approaches, ...data.tags] as t}
           <button type="button" aria-pressed={tag === t.id} onclick={() => (tag = t.id)}>{t.label}</button>
         {/each}
       </div>
@@ -34,7 +34,7 @@
       <p class="tile w4 pixel-corners empty">Nothing matches that filter.</p>
     {/each}
 
-    <section class="tile w2 pixel-corners more" class:beside={shown.length % 2 === 1}>
+    <section class="tile w2 pixel-corners more" class:beside={shown.length % 2 === 1} class:alone={shown.length % 2 === 0}>
       <h2 class="tile-title small">More projects soon, including handcoded</h2>
     </section>
   </div>
@@ -64,6 +64,8 @@
   .more { justify-content: center; background: transparent; outline: 2px dashed var(--hair); outline-offset: -2px; clip-path: none; }
   /* next to a project: as tall as that project */
   @media (min-width: 1101px) { .more.beside { grid-row: span 2; } }
+  /* on a row of its own: as wide as the page */
+  .more.alone { grid-column: 1 / -1; }
   .more h2 { color: var(--muted); margin: 0; }
   .empty { margin: 0; }
 </style>
