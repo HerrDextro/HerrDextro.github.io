@@ -1,7 +1,9 @@
 <script>
   // One image or placeholder block from content.js, as a figure
   import Placeholder from './Placeholder.svelte';
-  let { block, fill = false } = $props();
+  import ZoomButton from './ZoomButton.svelte';
+  // onzoom: makes the picture clickable (the collection opens it uncut)
+  let { block, fill = false, onzoom = undefined } = $props();
 </script>
 
 {#if block.type === 'placeholder'}
@@ -12,6 +14,7 @@
   <figure class="media" class:fill>
     <div class="img-wrap">
       <img src={block.url} alt={block.alt} width={block.width || undefined} height={block.height || undefined} loading="lazy" />
+      {#if onzoom}<ZoomButton label={block.alt} onclick={onzoom} />{/if}
     </div>
     {#if block.caption}<figcaption>{@html block.caption}</figcaption>{/if}
   </figure>

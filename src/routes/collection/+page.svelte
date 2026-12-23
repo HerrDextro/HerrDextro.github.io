@@ -2,6 +2,8 @@
   import Nav from '$lib/components/Nav.svelte';
   import Footer from '$lib/components/Footer.svelte';
   import MediaBlock from '$lib/components/MediaBlock.svelte';
+  import Lightbox from '$lib/components/Lightbox.svelte';
+  import ZoomButton from '$lib/components/ZoomButton.svelte';
   import { pack, tileModel, GRIDS } from '$lib/collection-layout.js';
 
   let { data } = $props();
@@ -16,6 +18,16 @@
       return { ...s, tiles: s.blocks.map((b, i) => ({ b, w4: w4[i], w2: w2[i] })) };
     })
   );
+
+  // every picture on the page in reading order, for the full-screen viewer
+  let viewer;
+  const pics = $derived(
+    c.sections.flatMap((s) => s.blocks).flatMap((b) => {
+      if (b.type === 'text') return b.heading && b.cover ? [{ ...b.cover, caption: b.heading }] : [];
+      return b.url ? [{ url: b.url, alt: b.alt, caption: b.caption || b.alt }] : [];
+    })
+  );
+  const zoom = (pic) => () => viewer.open(pics.findIndex((p) => p.url === pic.url));
 </script>
 
 <svelte:head>
@@ -51,6 +63,7 @@
             {#if b.cover}
               <div class="cover">
                 <img src={b.cover.url} alt={b.cover.alt} width={b.cover.width || undefined} height={b.cover.height || undefined} loading="lazy" />
+                <ZoomButton label={b.cover.alt} onclick={zoom(b.cover)} />
               </div>
             {/if}
             <div class="body">
@@ -64,13 +77,15 @@
           </section>
         {:else}
           <div class="tile pixel-corners cell photo" style="--w4: {w4}; --w2: {w2}; --ar: {b.width && b.height ? `${b.width} / ${b.height}` : '4 / 3'}">
-            <MediaBlock block={b} fill />
+            <MediaBlock block={b} fill onzoom={b.url ? zoom(b) : undefined} />
           </div>
         {/if}
       {/each}
     {/each}
   </div>
 </main>
+
+<Lightbox bind:this={viewer} {pics} />
 
 <Footer />
 
