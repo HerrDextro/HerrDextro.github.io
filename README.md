@@ -1,4 +1,4 @@
-# Neo Dijkstra, portfolio v1.8.1 (bento grid)
+# Neo Dijkstra, portfolio v1.9.0 (bento grid)
 
 SvelteKit rebuild of the v6 prototype. It has one scrolling main page: a cellular-automata intro, then a bento grid. Projects and the collection have their own pages. Everything is static HTML, ready for GitHub Pages. English only.
 
@@ -44,6 +44,7 @@ src/
   lib/server/content.js      reads content/ at build time, turns Markdown into tiles
   lib/server/cv.js           finds the CV in static/cv/
   lib/collection-layout.js   picks tile widths on the collection page so rows have no gaps
+  lib/components/nixie.js    draws the nixie tubes of the age counter
   lib/components/            tiles, nav, theme toggle, placeholders, contact icons …
   routes/                    pages: /, /projects/, /projects/<slug>/, /collection/
 static/                      copied as-is (favicon, .nojekyll)
@@ -51,6 +52,10 @@ static/cv/                   drop your CV here (one PDF, any name)
 scripts/check-content.mjs    the `npm run check` gate
 .github/workflows/deploy.yml GitHub Pages deploy
 ```
+
+## The age counter
+
+`ageStyle` in `src/lib/site.js` switches what the nixie tubes show: `'units'` (years, months, days, hours, minutes, seconds) or `'years'` (one long number, as before v1.9). The sentence around it changes along (`introP1`).
 
 ## Colours
 
@@ -75,10 +80,12 @@ Six automata. The first page load of a browser session always shows Rule 22 (`he
 |---|---|---|
 | `rule22` | elementary 1-D automaton | starts from a random row, so it makes many small triangles. Its rows appear from top to bottom during the intro. Static afterwards |
 | `life` | Conway's Game of Life | keeps ticking slowly at 11 % after the intro |
-| `smoothlife` | Rafler's SmoothLife, the discrete-time version | square blobs turn into round gliders |
-| `lenia` | Lenia with Orbium | starts from Orbium gliders (random soups die or explode at this size). They all face the same way so they never collide. A watchdog restarts them if they die or explode |
+| `smoothlife` | Rafler's SmoothLife, the discrete-time version | starts from real gliders in 16 directions. They crash now and then; when it gets quiet, new ones fade in |
+| `lenia` | Lenia with Orbium | starts from Orbium gliders (random soups die or explode at this size). They all face the same way, because head-on two of them can fuse into a growth that fills the screen. A lost one is replaced by one that fades in |
 | `ant` | Langton's ant | several ants, fast during the intro, then crawling |
 | `brain` | Brian's Brain | never settles |
+
+**Births** (`automata/births.js`, used by SmoothLife and Lenia): a new creature first lives in a small private world with the same rule. While it glides there it slowly becomes visible, then it is copied into the big world at the spot where it is drawn. Nothing pops in and nothing is wiped.
 
 **Adding your own** (Vectorlocust, say): write a module like `src/lib/hero/automata/brain.js`. The interface is described at the top of `engine.js`. Then add an entry to `AUTOMATA` in `automata/index.js` with `id`, `name`, `make`, `text` and `link`. Automata that don't step (like Rule 22) leave out `step` and work everything out in `init`.
 
@@ -165,4 +172,4 @@ Drop the PDF into `static/cv/`. That's all: no code to change.
 - New look: pixel grid, bento tiles with stepped corners, Sofia Sans plus Sofia Sans Extra Condensed, light and dark mode.
 - The scroll reveals, education reel and colour panels are gone. Everything is on one page as tiles.
 - English only. The German `.de.md` files and German strings are still in `neo-portfolio-v6.1.0` if you want them back later.
-- The version (now 1.8.1) is in `package.json` and in `src/lib/site.js` (shown in the page title and footer).
+- The version (now 1.9.0) is in `package.json` and in `src/lib/site.js` (shown in the page title and footer).

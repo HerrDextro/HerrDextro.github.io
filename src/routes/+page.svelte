@@ -34,7 +34,7 @@
     }
   }
 
-  const [beforeAge, afterAge] = site.introP1.split('{AGE}');
+  const [beforeAge, afterAge] = site.introP1[site.ageStyle].split('{AGE}');
   const [beforeNl, afterNl] = afterAge.split('{NL}');
   const introP3 = site.introP3.replace('{PROJECTS}', `${base}/projects/`);
 </script>

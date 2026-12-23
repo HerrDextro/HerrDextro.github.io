@@ -5,8 +5,12 @@
 
 export const site = {
   name: 'Neo Dijkstra',
-  version: '1.8.1',
+  version: '1.9.0',
   birthDate: '2006-08-10T00:00:00Z', // drives the live age counter
+  /* What the age counter shows. Change this one word to switch:
+       'units'  years, months, days, hours, minutes, seconds
+       'years'  one long number, 20.371493141575 (as it was before v1.9) */
+  ageStyle: 'units',
 
   /* Intro animation for the first visit of a session; after that every
      reload picks a random one (see src/lib/hero/automata/index.js).
@@ -24,7 +28,10 @@ export const site = {
 
   greeting: "Hello! I'm Neo Dijkstra.",
   // {AGE} is replaced by the live counter, {NL} by the underlined "Netherlands"
-  introP1: 'I am a {AGE} years old Applications Development student from the {NL}, currently living in Switzerland.',
+  introP1: {
+    units: 'I am a {AGE} old Applications Development student from the {NL}, currently living in Switzerland.',
+    years: 'I am a {AGE} years old Applications Development student from the {NL}, currently living in Switzerland.'
+  },
   aboutP2:
     'I teach myself coding, maths, CAD in Fusion 360, electronics and electromagnetic physics, with the end goal of building my own radio and optical communications company.',
   introP3:

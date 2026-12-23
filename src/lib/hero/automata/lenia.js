@@ -2,8 +2,9 @@
 // adds up its neighbours through a smooth ring-shaped kernel (radius R), and
 // a bell-shaped growth function says whether it grows or shrinks.
 // Random soups mostly die or explode at this size, so it starts from Orbium,
-// Lenia's best-known glider. All of them face the same way, so they glide
-// in parallel and never collide.
+// Lenia's best-known glider.
+import { nursery, neighbourhood, turned } from './births.js';
+
 const R = 13, MU = 0.15, SIGMA = 0.015, DT = 0.1;
 
 // Orbium, 20 x 20 cells (from Bert Chan's Lenia notebooks)
@@ -30,8 +31,10 @@ const ORBIUM = [
   [0,0,0,0,0,0,0,0,0.02,0.06,0.08,0.09,0.07,0.05,0.01,0,0,0,0,0]
 ];
 
+const MASS = 71; // of one Orbium
+
 export function lenia() {
-  let f, U, kernel = [], ksum = 0, turn = 0, expected = 0;
+  let f, seen, kernel = [], ksum = 0, target = 0, heading = 0; // quarter turns, the same for all: head-on, two Orbiums can fuse into a growth that fills the screen
   for (let dy = -R; dy <= R; dy++) {
     for (let dx = -R; dx <= R; dx++) {
       const r = Math.hypot(dx, dy) / R;
@@ -43,69 +46,69 @@ export function lenia() {
   }
   for (const k of kernel) k[2] /= ksum;
 
-  function stamp({ cols, rows }, ox, oy) {
-    for (let y = 0; y < 20; y++) {
-      for (let x = 0; x < 20; x++) {
-        // rotate the pattern by `turn` quarter turns
-        const [sx, sy] = [[x, y], [19 - y, x], [19 - x, 19 - y], [y, 19 - x]][turn];
-        const v = ORBIUM[sy][sx];
-        if (v) f[((oy + y) % rows) * cols + ((ox + x) % cols)] = v;
-      }
+  const spread = neighbourhood(kernel);
+
+  function advance(f, cols, rows) {
+    const n = cols * rows, U = new Float32Array(n);
+    spread(f, U, cols, rows);
+    for (let i = 0; i < n; i++) {
+      const u = U[i] - MU;
+      const growth = 2 * Math.exp(-(u * u) / (2 * SIGMA * SIGMA)) - 1;
+      const v = f[i] + DT * growth;
+      f[i] = v < 0 ? 0 : v > 1 ? 1 : v;
     }
+    return f;
   }
 
-  function populate(g) {
-    f.fill(0);
-    turn = (Math.random() * 4) | 0;
-    const count = Math.max(3, Math.round(g.n / 3500));
-    const spots = [];
-    for (let tries = 0; spots.length < count && tries < 400; tries++) {
-      const x = (Math.random() * g.cols) | 0, y = (Math.random() * g.rows) | 0;
-      if (spots.every(([sx, sy]) => Math.hypot(sx - x, sy - y) > 30)) spots.push([x, y]);
-    }
-    for (const [x, y] of spots) stamp(g, x, y);
-    expected = spots.length * 71; // an Orbium weighs about 71
+  const FADE = 45; // about 5 seconds
+  const born = nursery(64, advance);
+  const V = [0.23, 0.57]; // speed of the pattern above, in cells per generation
+
+  function birth(g, fade, delay) {
+    let [vx, vy] = V;
+    for (let k = 0; k < heading; k++) [vx, vy] = [-vy, vx];
+    const spot = born.quietSpot(f, g);
+    born.add(turned(ORBIUM, heading), spot.x, spot.y, vx, vy, fade, delay);
+  }
+
+  function look(g) {
+    const now = f.slice();
+    born.show(now, g);
+    for (let i = 0; i < g.n; i++) seen[i] += (now[i] - seen[i]) * 0.5;
   }
 
   return {
     tick: 45,
     idleTick: 110,
     seedDensity: 0.12,
-    warmup: 10,
+    warmup: 30,
     init(g) {
       f = new Float32Array(g.n);
-      U = new Float32Array(g.n);
+      seen = new Float32Array(g.n);
+      born.clear();
+      target = Math.max(3, Math.round(g.n / 3500)) * MASS;
+      heading = (Math.random() * 4) | 0;
     },
-    // popped-in noise is faint and dies off once Lenia starts
+    // popped-in noise is only for show: it fades while the first creatures arrive
     seed(g, i) {
-      f[i] = Math.random() * 0.5;
+      seen[i] = Math.random() * 0.5;
     },
     start(g) {
-      const noise = f.slice();
-      populate(g);
-      for (let i = 0; i < g.n; i++) if (!f[i]) f[i] = noise[i] * 0.6;
+      for (let k = 0; k < target / MASS; k++) birth(g, 24, (Math.random() * 20) | 0);
     },
-    step({ cols, rows, n }) {
-      U.fill(0);
-      for (let i = 0; i < n; i++) {
-        const v = f[i];
-        if (v < 0.001) continue;
-        const x = i % cols, y = (i / cols) | 0;
-        for (const [dx, dy, w] of kernel) U[((y + dy + rows) % rows) * cols + ((x + dx + cols) % cols)] += v * w;
-      }
-      for (let i = 0; i < n; i++) {
-        const u = U[i] - MU;
-        const growth = 2 * Math.exp(-(u * u) / (2 * SIGMA * SIGMA)) - 1;
-        const v = f[i] + DT * growth;
-        f[i] = v < 0 ? 0 : v > 1 ? 1 : v;
-      }
+    step(g) {
+      advance(f, g.cols, g.rows);
+      born.step(f, g);
+      look(g);
     },
-    value: (i) => f[i],
-    // watchdog: if creatures died or something exploded, start fresh
+    value: (i) => seen[i],
     afterIntro(g) {
-      let mass = 0;
+      let mass = born.count * MASS;
       for (let i = 0; i < g.n; i++) mass += f[i];
-      if (mass < expected * 0.3 || mass > expected * 2.5) populate(g);
+      // a creature got lost: a new one fades in
+      if (mass < target - MASS / 2 && born.count < 2 && Math.random() < 0.06) birth(g, FADE, 0);
+      // a crash that keeps growing: let it melt away
+      else if (mass > target * 2.5) for (let i = 0; i < g.n; i++) f[i] *= 0.96;
     }
   };
 }

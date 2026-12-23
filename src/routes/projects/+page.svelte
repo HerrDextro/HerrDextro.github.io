@@ -35,7 +35,7 @@
     {/each}
 
     <section class="tile w2 pixel-corners more" class:beside={shown.length % 2 === 1}>
-      <h2 class="tile-title small">More coming soon: hand-coded projects, every line written by me.</h2>
+      <h2 class="tile-title small">More projects soon, including handcoded</h2>
     </section>
   </div>
 </main>

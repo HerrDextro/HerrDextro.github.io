@@ -1,157 +1,163 @@
 <script>
-  // The live age, as a row of pixel-art nixie tubes.
-  // Every tube is a 10 × 15 pixel drawing (glass, dark inside, the unlit
-  // cathodes of all ten digits, a socket), with the lit digit drawn on top
-  // in orange plus a ring of darker orange pixels as its glow. Everything is
-  // one SVG; on each tick only the digits change. Between the whole years and
-  // the decimals sits a narrow tube with a glowing colon.
+  // The live age on a row of nixie tubes (drawn by nixie.js).
+  // site.ageStyle picks what they show:
+  //   'units'  years, months, days, hours, minutes and seconds, two tubes each
+  //   'years'  one long number: 20.371493141575 years
   import { onMount } from 'svelte';
   import { site } from '$lib/site.js';
+  import { layoutTubes, createNixie } from './nixie.js';
 
-  const born = new Date(site.birthDate).getTime();
+  const units = site.ageStyle !== 'years';
+  const born = new Date(site.birthDate);
   const YEAR = 1000 * 60 * 60 * 24 * 365.2425;
-  const age = () => (Date.now() - born) / YEAR;
+  const two = (n) => String(n).padStart(2, '0');
 
-  /* ---------- the pixel drawings ---------- */
-  // 5 × 9 digits, thin strokes like real nixie cathodes
-  const GLYPHS = {
-    0: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
-    1: ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
-    2: ['.###.', '#...#', '....#', '....#', '...#.', '..#..', '.#...', '#....', '#####'],
-    3: ['#####', '...#.', '..#..', '.###.', '....#', '....#', '....#', '#...#', '.###.'],
-    4: ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.', '...#.', '...#.'],
-    5: ['#####', '#....', '#....', '####.', '....#', '....#', '....#', '#...#', '.###.'],
-    6: ['..##.', '.#...', '#....', '#....', '####.', '#...#', '#...#', '#...#', '.###.'],
-    7: ['#####', '....#', '...#.', '...#.', '..#..', '..#..', '.#...', '.#...', '.#...'],
-    8: ['.###.', '#...#', '#...#', '#...#', '.###.', '#...#', '#...#', '#...#', '.###.'],
-    9: ['.###.', '#...#', '#...#', '#...#', '.####', '....#', '....#', '...#.', '.##..']
-  };
-  const W = 10; // tube width in pixels
-  const GAP = 1; // pixels between tubes
-  const H = 17; // tube + socket + plinth
-  const DX = 2, DY = 3; // where the digit sits inside the tube
-  const SEP_W = 6; // the narrow colon tube
-
-  // colours of a physical object: the same in light and dark mode
-  const C = {
-    glass: '#9fb3b8',
-    shine: '#d6e4e7',
-    inside: '#0f0905',
-    unlit: '#2e1b11',
-    glow: '#5c210b',
-    lit: '#ffa94d',
-    socket: '#3b3b3b',
-    socketTop: '#5c5c5c',
-    plinth: '#262626'
-  };
-
-  const px = (pts) => pts.map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('');
-  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-  const cells = (rows) => rows.flatMap((r, y) => [...r].flatMap((ch, x) => (ch === '#' ? [[x + DX, y + DY]] : [])));
-  const insideOf = (w) => (x, y) => x >= 1 && x <= w - 2 && y >= 2 && y <= 12;
-
-  // a lit glyph and its glow: the inside pixels directly above, below, left and right of it
-  function litPaths(points, isInside = insideOf(W)) {
-    const on = new Set(points.map(([x, y]) => `${x},${y}`));
-    const glow = new Set();
-    for (const [x, y] of points)
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const k = `${x + dx},${y + dy}`;
-        if (!on.has(k) && isInside(x + dx, y + dy)) glow.add(k);
-      }
-    return { lit: px(points), glow: px([...glow].map((k) => k.split(',').map(Number))) };
-  }
-  const DIGITS = Object.fromEntries(Object.entries(GLYPHS).map(([d, rows]) => [d, litPaths(cells(rows))]));
-
-  // a tube w pixels wide: glass dome and walls, the dark inside, a shine on the glass, the socket
-  const tube = (w) => {
-    const a = w >= 8 ? 3 : 2; // where the dome starts
-    return {
-      glass: px([...range(a, w - 1 - a).map((x) => [x, 0]), ...range(1, a - 1).map((x) => [x, 1]), ...range(w - a, w - 2).map((x) => [x, 1]), ...range(2, 12).flatMap((y) => [[0, y], [w - 1, y]])]),
-      inside: px([...range(a, w - 1 - a).map((x) => [x, 1]), ...range(2, 12).flatMap((y) => range(1, w - 2).map((x) => [x, y]))]),
-      shine: px(range(3, 7).map((y) => [1, y])),
-      socketTop: px(range(0, w - 1).map((x) => [x, 13])),
-      socket: px(range(0, w - 1).map((x) => [x, 14]))
+  /** calendar age: whole years, months and days since the birthday, then the time of day (UTC, like birthDate) */
+  function parts(now) {
+    const b = born;
+    let months = (now.getUTCFullYear() - b.getUTCFullYear()) * 12 + now.getUTCMonth() - b.getUTCMonth();
+    // the same day and time `m` months after birth; the 31st becomes the last day of a short month
+    const after = (m) => {
+      const y = b.getUTCFullYear(), mo = b.getUTCMonth() + m;
+      const last = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+      return Date.UTC(y, mo, Math.min(b.getUTCDate(), last), b.getUTCHours(), b.getUTCMinutes(), b.getUTCSeconds());
     };
+    if (after(months) > now.getTime()) months--;
+    const s = Math.floor((now.getTime() - after(months)) / 1000);
+    return { y: Math.floor(months / 12), mo: months % 12, d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, mi: Math.floor(s / 60) % 60, s: s % 60 };
+  }
+
+  function groups(decimals) {
+    const now = new Date();
+    if (!units) return [{ text: ((now - born) / YEAR).toFixed(decimals).replace('.', ':') }];
+    const p = parts(now);
+    return [
+      { text: two(p.y), label: 'YRS' },
+      { text: two(p.mo), label: 'MTH' },
+      { text: two(p.d), label: 'DAY' },
+      { text: two(p.h), label: 'HRS' },
+      { text: two(p.mi), label: 'MIN' },
+      { text: two(p.s), label: 'SEC' }
+    ];
+  }
+
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const spoken = () => {
+    const p = parts(new Date());
+    return units ? `${plural(p.y, 'year')}, ${plural(p.mo, 'month')} and ${plural(p.d, 'day')}` : `${((Date.now() - born) / YEAR).toFixed(2)}`;
   };
-  // digit tubes also show all ten cathodes, unlit, behind the lit one
-  const unlitCells = new Set(Object.values(GLYPHS).flatMap((rows) => cells(rows).map((p) => p.join(','))));
-  const TUBE = { ...tube(W), unlit: px([...unlitCells].map((k) => k.split(',').map(Number))) };
-  // the colon tube: two 2 × 2 dots
-  const SEP = tube(SEP_W);
-  const COLON = litPaths([[2, 4], [3, 4], [2, 5], [3, 5], [2, 9], [3, 9], [2, 10], [3, 10]], insideOf(SEP_W));
 
-  /* ---------- the number ---------- */
-  const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let decimals = $state(12); // phones: 7 (20.2328278), set in onMount
-  let value = $state(age().toFixed(12));
-
-  // every tube with its x position: digits, and the colon where the decimal point is
-  const tubes = $derived.by(() => {
-    let x = 0;
-    return [...value].map((ch) => {
-      const t = { ch, x };
-      x += (ch === '.' ? SEP_W : W) + GAP;
-      return t;
-    });
-  });
-  const width = $derived(tubes.length ? tubes.at(-1).x + W : W);
+  let canvas;
+  let label = $state(spoken());
+  // before the script runs: reserve the final size, so the text doesn't jump
+  const first = layoutTubes(groups(12));
+  let size = $state({ w: first.width, h: first.height });
 
   onMount(() => {
+    label = spoken();
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const narrow = window.matchMedia('(max-width: 640px)');
-    const tick = () => (value = age().toFixed(decimals));
-    const fit = () => {
+    let nixie, layout, decimals, lamps = [];
+
+    // whole screen pixels per tube pixel, as close to 1 CSS px as fits the column
+    function fit() {
       decimals = narrow.matches ? 7 : 12;
-      tick();
-    };
+      const next = layoutTubes(groups(decimals));
+      if (next.width !== layout?.width) {
+        layout = next;
+        nixie = createNixie(canvas, layout);
+        // every tube flickers to its own rhythm
+        lamps = layout.tubes.map(() => ({ ch: null, since: 0, old: null, dipAt: performance.now() + Math.random() * 4000, dip: 0, dipLen: 1 }));
+      }
+      const dpr = window.devicePixelRatio || 1, room = canvas.parentElement.clientWidth;
+      let k = Math.max(1, Math.round(dpr));
+      while (k > 1 && (layout.width * k) / dpr > room) k--;
+      size = { w: (layout.width * k) / dpr, h: (layout.height * k) / dpr };
+    }
+
+    function brightness(l, now) {
+      if (now > l.dipAt + l.dipLen) {
+        // next dip: at a random moment, mostly slight, now and then a deeper one
+        l.dipAt = now + 500 + -Math.log(1 - Math.random()) * 3200;
+        l.dip = Math.random() < 0.12 ? 0.35 + Math.random() * 0.2 : 0.08 + Math.random() * 0.17;
+        l.dipLen = 220 + Math.random() * 480;
+      }
+      const p = (now - l.dipAt) / l.dipLen;
+      if (p < 0 || p > 1) return 1;
+      if (p < 0.2) return 1 - l.dip * (p / 0.2); // sags quickly …
+      if (p < 0.75) return 1 - l.dip * (1 - (p - 0.2) / 0.55); // … recovers …
+      return 1 + 0.06 * Math.sin(((p - 0.75) / 0.25) * Math.PI); // … and is refreshed a touch too bright
+    }
+
+    function draw(now) {
+      const text = groups(decimals).map((g) => g.text).join('');
+      nixie.draw(
+        lamps.map((l, i) => {
+          if (text[i] !== l.ch) {
+            l.old = l.ch;
+            l.ch = text[i];
+            l.since = now;
+          }
+          if (still) return [{ ch: l.ch, level: 1 }];
+          const b = brightness(l, now), p = Math.min(1, (now - l.since) / 140);
+          // the old digit cools down while the new one lights up
+          return p < 1 && l.old !== null ? [{ ch: l.ch, level: b * (0.35 + 0.65 * p) }, { ch: l.old, level: 0.55 * (1 - p) ** 2 }] : [{ ch: l.ch, level: b }];
+        })
+      );
+    }
+
     fit();
+    draw(performance.now());
+    window.addEventListener('resize', fit);
     narrow.addEventListener('change', fit);
-    if (reduced) return () => narrow.removeEventListener('change', fit);
-    const id = setInterval(tick, 50);
-    return () => {
-      clearInterval(id);
+    const stop = () => {
+      window.removeEventListener('resize', fit);
       narrow.removeEventListener('change', fit);
+    };
+
+    if (still) {
+      // no flicker and no racing decimals; whole seconds are fine
+      const id = units ? setInterval(() => draw(performance.now()), 1000) : 0;
+      return () => (clearInterval(id), stop());
+    }
+
+    // about 30 frames a second, and only while the tubes are on the screen
+    let raf = 0, last = 0;
+    const loop = (now) => {
+      raf = requestAnimationFrame(loop);
+      if (now - last < 31) return;
+      last = now;
+      draw(now);
+    };
+    const seen = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(raf);
+      if (e.isIntersecting) raf = requestAnimationFrame(loop);
+    });
+    seen.observe(canvas);
+    return () => {
+      seen.disconnect();
+      cancelAnimationFrame(raf);
+      stop();
     };
   });
 </script>
 
-<svg
+<canvas
+  bind:this={canvas}
   class="nixie"
-  viewBox="0 0 {width} {H}"
-  width={width}
-  height={H}
-  shape-rendering="crispEdges"
+  width={first.width}
+  height={first.height}
+  style:width="{size.w}px"
+  style:height="{size.h}px"
   role="img"
-  aria-label="{age().toFixed(2)} years"
->
-  <title>Live: years since I was born</title>
-  <path d="M0 15h{width}v2h-{width}z" fill={C.plinth} />
-  {#each tubes as { ch, x }}
-    {@const t = ch === '.' ? SEP : TUBE}
-    {@const lit = ch === '.' ? COLON : DIGITS[ch]}
-    <g transform="translate({x} 0)">
-      <path d={t.inside} fill={C.inside} />
-      {#if t.unlit}<path d={t.unlit} fill={C.unlit} />{/if}
-      <path d={lit.glow} fill={C.glow} />
-      <path d={lit.lit} fill={C.lit} />
-      <path d={t.glass} fill={C.glass} />
-      <path d={t.shine} fill={C.shine} />
-      <path d={t.socketTop} fill={C.socketTop} />
-      <path d={t.socket} fill={C.socket} />
-    </g>
-  {/each}
-</svg>
+  aria-label={label}
+></canvas>
 
 <style>
-  /* sits in the sentence: about two lines of text tall. 17 pixels high, so 34px
-     (or 42.5px on 2x screens) keeps every pixel of the tubes the same size */
   .nixie {
     display: inline-block;
-    height: 34px;
-    width: auto;
     vertical-align: middle;
-    margin: 0 0.15em;
+    margin: 0.2em 0.15em;
     image-rendering: pixelated;
   }
-  @media (resolution: 2dppx) { .nixie { height: 42.5px; } }
 </style>
