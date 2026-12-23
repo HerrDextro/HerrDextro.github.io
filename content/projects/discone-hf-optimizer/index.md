@@ -139,7 +139,7 @@ C won the layout because it makes room for the whip and the spokes.
 
 ## Who did what
 
-I want to be honest here, because this page is AI-assisted. Claude wrote almost all the code. My role changed from phase to phase:
+I want to be honest here: this project is vibecoded. Claude wrote almost all the code. The difference with my other vibecoded projects is that I could give many good proposals for the algorithm design, on the same level as Claude's. My role changed from phase to phase:
 
 | Phase | Me | Claude |
 |---|---|---|

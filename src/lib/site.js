@@ -5,7 +5,7 @@
 
 export const site = {
   name: 'Neo Dijkstra',
-  version: '1.10.0',
+  version: '1.11.0',
   birthDate: '2006-08-10T00:00:00Z', // drives the live age counter
   /* What the age counter shows. Change this one word to switch:
        'units'  years, months, days, hours, minutes, seconds

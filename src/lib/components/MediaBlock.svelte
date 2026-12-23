@@ -2,7 +2,7 @@
   // One image or placeholder block from content.js, as a figure
   import Placeholder from './Placeholder.svelte';
   import ZoomButton from './ZoomButton.svelte';
-  // onzoom: makes the picture clickable (the collection opens it uncut)
+  // onzoom: makes the picture clickable (opens it in the Lightbox)
   let { block, fill = false, onzoom = undefined } = $props();
 </script>
 
@@ -22,12 +22,12 @@
 
 <style>
   .media { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  .img-wrap { background: var(--white); }
+  .img-wrap { position: relative; background: var(--white); }
   img { width: 100%; height: auto; }
   figcaption { font-size: 0.86rem; line-height: 1.45; color: var(--muted); max-width: 70ch; }
 
   /* fill: the photo takes all the room its tile has (collection grid) */
   .fill { height: 100%; }
-  .fill .img-wrap { position: relative; flex: 1 1 auto; min-height: 180px; }
+  .fill .img-wrap { flex: 1 1 auto; min-height: 180px; }
   .fill img { position: absolute; inset: 0; height: 100%; object-fit: cover; }
 </style>

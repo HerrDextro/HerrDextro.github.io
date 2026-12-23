@@ -5,6 +5,8 @@
   import ProjectFacts from '$lib/components/ProjectFacts.svelte';
   import MediaBlock from '$lib/components/MediaBlock.svelte';
   import Placeholder from '$lib/components/Placeholder.svelte';
+  import Lightbox from '$lib/components/Lightbox.svelte';
+  import ZoomButton from '$lib/components/ZoomButton.svelte';
 
   let { data } = $props();
   const p = $derived(data.project);
@@ -23,6 +25,15 @@
       return { kind: 'full', s, text };
     });
   });
+
+  // every picture on the page, cover first, for the full-screen viewer
+  let viewer = $state();
+  const plain = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const pics = $derived([
+    ...(p.cover?.url && !p.cover.placeholder ? [{ url: p.cover.url, alt: p.cover.alt, caption: plain(p.cover.alt) }] : []),
+    ...p.sections.flatMap((s) => s.blocks).filter((b) => b.type === 'image').map((b) => ({ url: b.url, alt: b.alt, caption: b.caption }))
+  ]);
+  const zoom = (url) => () => viewer.open(pics.findIndex((x) => x.url === url));
 </script>
 
 <svelte:head>
@@ -60,6 +71,7 @@
         <Placeholder label="Screenshot to come" caption={p.cover.alt} />
       {:else if p.cover}
         <img src={p.cover.url} alt={p.cover.alt} />
+        <ZoomButton label={p.cover.alt} onclick={zoom(p.cover.url)} />
       {:else}
         <Placeholder label="Cover to come" />
       {/if}
@@ -81,7 +93,7 @@
         </section>
         <div class="tile pixel-corners section-media">
           <div class="stick">
-            {#each row.media as m}<MediaBlock block={m} />{/each}
+            {#each row.media as m}<MediaBlock block={m} onzoom={m.url ? zoom(m.url) : undefined} />{/each}
           </div>
         </div>
         </div>
@@ -114,6 +126,8 @@
     </section>
   </div>
 </main>
+
+{#key p.slug}<Lightbox bind:this={viewer} {pics} />{/key}
 
 <Footer />
 

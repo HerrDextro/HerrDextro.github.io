@@ -1,4 +1,4 @@
-# Neo Dijkstra, portfolio v1.10.0 (bento grid)
+# Neo Dijkstra, portfolio v1.11.0 (bento grid)
 
 SvelteKit rebuild of the v6 prototype. It has one scrolling main page: a cellular-automata intro, then a bento grid. Projects and the collection have their own pages. Everything is static HTML, ready for GitHub Pages. English only.
 
@@ -115,6 +115,7 @@ The format is the same as v6, so new projects work the way the old README descri
 - `<!-- IMAGE: what it should show -->` now renders as a checkerboard placeholder tile, not only in preview builds.
 - TODO markers are highlighted in `npm run dev` only. `npm run check` lists them.
 - Main-page text lives in `src/lib/site.js`, not in the HTML.
+- Pictures on project pages and the collection open full screen (`Lightbox.svelte`), and a second click or tap zooms in. Screenshots can be up to about 1900 px wide, so there is something to zoom into.
 - `approach` says how a project was made, and is one of three: `manual` (made by me, AI explained or reviewed at most), `assisted` (I did the main work, AI carried out smaller parts) or `vibecode` (AI did the heavy lifting; agentic coding always counts as this). The projects page can filter on it.
 
 ### The collection page
@@ -173,4 +174,4 @@ Drop the PDF into `static/cv/`. That's all: no code to change.
 - New look: pixel grid, bento tiles with stepped corners, Sofia Sans plus Sofia Sans Extra Condensed, light and dark mode.
 - The scroll reveals, education reel and colour panels are gone. Everything is on one page as tiles.
 - English only. The German `.de.md` files and German strings are still in `neo-portfolio-v6.1.0` if you want them back later.
-- The version (now 1.10.0) is in `package.json` and in `src/lib/site.js` (shown in the page title and footer).
+- The version (now 1.11.0) is in `package.json` and in `src/lib/site.js` (shown in the page title and footer).
